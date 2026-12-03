@@ -68,12 +68,15 @@ export function Home() {
               <li>{m.rules_3()}</li>
               <li>{m.rules_4()}</li>
             </ol>
-            <h3 className="font-bold text-ink">{m.mode_vs()}</h3>
-            <p>{m.rules_vs()}</p>
-            <h3 className="font-bold text-ink">{m.mode_ffa()}</h3>
-            <p>{m.rules_ffa()}</p>
-            <p className="text-stone-500">{m.rules_spotify()}</p>
-            <p className="text-stone-500">{m.rules_own()}</p>
+            <p>
+              <b className="text-ink">{m.mode_vs()}:</b> {m.rules_vs()}
+            </p>
+            <p>
+              <b className="text-ink">{m.mode_ffa()}:</b> {m.rules_ffa()}
+            </p>
+            <p className="text-stone-500">
+              {m.rules_spotify()} {m.rules_own()}
+            </p>
           </div>
         </Modal>
       )}

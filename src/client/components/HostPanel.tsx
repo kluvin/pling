@@ -61,9 +61,6 @@ export function HostPanel({ view, now, send }: { view: RoomView; now: number; se
               >
                 {m.play_in_spotify()}
               </a>
-              <p className="text-center text-xs text-stone-500">
-                {m.play_hint()}
-              </p>
             </>
           )}
           {deck && (
@@ -110,7 +107,6 @@ export function HostPanel({ view, now, send }: { view: RoomView; now: number; se
               {m.correct()}
             </Button>
           </div>
-          <p className="text-center text-xs text-stone-500">{m.wrong_hint()}</p>
         </div>
       )}
 

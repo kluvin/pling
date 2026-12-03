@@ -150,9 +150,6 @@ function SpotifyTab({ view, onUse }: { view: RoomView; onUse: (m: ClientMessage)
 
   return (
     <div className="space-y-4">
-      <p className="text-sm font-medium text-stone-600">
-        {m.spotify_intro()}
-      </p>
       <div className="space-y-2" role="radiogroup" aria-label={m.kind_of_link()}>
         {SPOTIFY_LINK_KINDS.map((k) => (
           <button

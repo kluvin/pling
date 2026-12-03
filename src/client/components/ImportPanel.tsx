@@ -71,7 +71,6 @@ export function ImportPanel({ actionLabel, onPick }: { actionLabel: (count: numb
 
       {tab === "file" && (
         <div className="space-y-3 text-sm font-medium text-stone-600">
-          <p>{m.file_intro()}</p>
           <ul className="list-disc space-y-1 pl-5">
             <li>{m.file_csv()}</li>
             <li>{m.file_export()}</li>
