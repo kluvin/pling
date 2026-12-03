@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LIMITS, type ClientMessage } from "../../shared/game";
 import type { RoomView } from "../../shared/view";
 import { saveName } from "../identity";
 import { Button, Modal } from "./ui";
 import { m } from "../i18n";
 import { LanguagePicker } from "./LanguagePicker";
+import { FullscreenButton } from "./FullscreenButton";
 
 export function SettingsModal({ view, send, onClose }: { view: RoomView; send: (m: ClientMessage) => void; onClose: () => void }) {
   const me = view.players.find((p) => p.id === view.you);
@@ -18,6 +19,10 @@ export function SettingsModal({ view, send, onClose }: { view: RoomView; send: (
         <div className="space-y-2">
           <p className="text-sm text-stone-600">{m.language()}</p>
           <LanguagePicker />
+        </div>
+        <div className="space-y-2">
+          <p className="text-sm text-stone-600">{m.fullscreen_setting()}</p>
+          <FullscreenButton className="w-full" />
         </div>
         <form
           className="space-y-2"
@@ -126,11 +131,19 @@ function NumberSetting({
   range: readonly [number, number];
   onChange: (v: number) => void;
 }) {
-  // Track taps locally so quick taps add up before the server's update arrives.
+  // Count taps locally so quick taps add up. Echoes of earlier taps arrive
+  // while you're still tapping, so only take the server's value once you pause.
   const [current, setCurrent] = useState(value);
-  useEffect(() => setCurrent(value), [value]);
+  const lastTap = useRef(0);
+  useEffect(() => {
+    const wait = lastTap.current + 1000 - Date.now();
+    if (wait <= 0) return setCurrent(value);
+    const timer = setTimeout(() => setCurrent(value), wait);
+    return () => clearTimeout(timer);
+  }, [value]);
   const step = (d: number) => {
     const next = Math.min(range[1], Math.max(range[0], current + d));
+    lastTap.current = Date.now();
     setCurrent(next);
     onChange(next);
   };
