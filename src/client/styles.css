@@ -30,6 +30,9 @@ a {
   transition: filter 250ms;
   user-select: none;
   -webkit-user-select: none;
+  /* A long press must not open the callout menu, start a selection or pan the page. */
+  -webkit-touch-callout: none;
+  touch-action: none;
 }
 .pushable .shadow {
   position: absolute;

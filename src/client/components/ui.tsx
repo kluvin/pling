@@ -84,6 +84,8 @@ export function PushButton({
         if (disabled || e.button > 0) return;
         onPress();
       }}
+      // Holding the button is still a press: no long-press menu.
+      onContextMenu={(e) => e.preventDefault()}
       onKeyDown={(e) => {
         if (!disabled && (e.key === "Enter" || e.key === " ")) {
           e.preventDefault();

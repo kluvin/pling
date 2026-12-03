@@ -6,6 +6,7 @@ import { Countdown } from "./Countdown";
 import { TrackCard } from "./TrackCard";
 import { Button, PushButton } from "./ui";
 import { m } from "../i18n";
+import { FullscreenButton } from "./FullscreenButton";
 
 function buzz(send: (m: ClientMessage) => void, team?: Team) {
   navigator.vibrate?.(40);
@@ -108,6 +109,8 @@ export function PlayerPanel({
           {m.add_to_blend()}
         </Button>
       )}
+
+      <FullscreenButton />
     </section>
   );
 }
