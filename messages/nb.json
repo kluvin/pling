@@ -1,0 +1,280 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "red": "Rød",
+  "blue": "Blå",
+  "someone": "Noen",
+  "close": "Lukk",
+  "language": "Språk",
+  "and": "og",
+  "mode_vs": "Rød mot Blå",
+  "mode_ffa": "Alle mot alle",
+  "own_music": "Egen musikk",
+  "n_songs": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} sang",
+        "countPlural=other": "{count} sanger"
+      }
+    }
+  ],
+  "home_tagline": "Et musikkspill med buzzere for stua.",
+  "home_new_vs": "Nytt spill · Rød mot Blå",
+  "home_new_ffa": "Nytt spill · Alle mot alle",
+  "home_join_label": "Eller bli med i et rom",
+  "home_code_placeholder": "ROMKODE",
+  "join": "Bli med",
+  "how_to_play": "Slik spiller du",
+  "rules_1": "Verten lager et rom. Alle andre blir med med koden.",
+  "rules_2": "Verten spiller hver sang i Spotify, på en høyttaler.",
+  "rules_3": "Alle andre buzzer på telefonen. Første til PLING svarer.",
+  "rules_4": "Feil svar? Du er ute til neste sang.",
+  "rules_vs": "Velg lag, eller del én telefon med én knapp per lag.",
+  "rules_ffa": "Alle mot alle.",
+  "rules_own": "Annen musikkapp? Velg Egen musikk.",
+  "rules_spotify": "La alle velge sanger: Musikk → Spotify.",
+  "joining": "Kobler til…",
+  "back_home": "Til forsiden",
+  "invite_players": "Inviter spillere",
+  "room": "Rom",
+  "invite": "Inviter",
+  "music": "Musikk",
+  "settings": "Innstillinger",
+  "you_are_host": "Du er vert",
+  "host_is": "Vert: {name}",
+  "nobody": "ingen",
+  "you_are": "Du er",
+  "here_count": "{count} her",
+  "reconnecting": "Kobler til igjen…",
+  "host_left": "Verten har gått.",
+  "host_now": "Bli vert",
+  "song_of": "Sang {number} · {name}",
+  "blend_outdated": "Noen har endret musikken sin. Lag blandingen på nytt?",
+  "rebuild": "Lag på nytt",
+  "only_you_see": "Bare du ser dette",
+  "start_any_app": "Spill en sang i en hvilken som helst app, og start runden.",
+  "start_round": "Start runden",
+  "play_in_spotify": "▶ Spill i Spotify",
+  "skip_song": "Hopp over",
+  "listening": "Lytter…",
+  "locked_out_list": "Utestengt: {names}",
+  "open_spotify_again": "Tilbake til Spotify",
+  "end_round": "Avslutt runden",
+  "for_team": "for {team}",
+  "pause_judge": "Pause musikken.",
+  "wrong": "✗ Feil",
+  "correct": "✓ Riktig",
+  "point_to": "Poeng til {name}!",
+  "nobody_got_it": "Ingen klarte den",
+  "round_ended": "Runden er over",
+  "next_song": "Neste sang",
+  "start_next_round": "Start neste runde",
+  "show_song": "Vis sangen til spillerne",
+  "fullscreen_enter": "⛶ Fullskjerm",
+  "fullscreen_exit": "Avslutt fullskjerm",
+  "fullscreen_ios_hint": "iPhone: Del → Legg til på Hjem-skjerm for fullskjerm.",
+  "fullscreen_setting": "Skjerm",
+  "host_controls": "Vertskontroller",
+  "buzzer": "Buzzer",
+  "which_team": "Hvilket lag?",
+  "shared_buzzer": "Felles buzzer",
+  "buzz_for_red": "Pling for Rød",
+  "buzz_for_blue": "Pling for Blå",
+  "red_caps": "RØD",
+  "blue_caps": "BLÅ",
+  "waiting_host": "Venter på verten…",
+  "locked_out": "Utestengt fra denne sangen",
+  "know_it": "Kan du den?",
+  "your_answer": "Ditt svar!",
+  "buzzed": "{name} buzzet",
+  "you_scored": "Du fikk poeng! 🎉",
+  "point_to_plain": "Poeng til {name}",
+  "round_over": "Runden er over",
+  "the_song_was": "Sangen var",
+  "add_to_blend": "Legg til musikken min",
+  "spotify_link_song": "Spotify-sang",
+  "name_in_spotify": "Navnet vises i Spotify.",
+  "from_lists": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Fra listen til {names}",
+        "countPlural=other": "Fra listene til {names}"
+      }
+    }
+  ],
+  "open_in_spotify": "Åpne i Spotify",
+  "take_point": "Trekk et poeng fra {name}",
+  "give_point": "Gi et poeng til {name}",
+  "no_players_yet": "Ingen spillere ennå",
+  "waiting_players": "Venter på spillere…",
+  "your_name": "Navnet ditt",
+  "save": "Lagre",
+  "your_team": "Laget ditt",
+  "shared": "Felles",
+  "seconds_to_guess": "Sekunder til å gjette",
+  "seconds_to_answer": "Sekunder til å svare",
+  "less": "Mindre: {label}",
+  "more": "Mer: {label}",
+  "game_mode": "Spillmodus (nullstiller poeng)",
+  "hand_over": "Gi bort vertsrollen",
+  "reset_confirm": "Sette alle poeng til 0?",
+  "reset_scores": "Nullstill poeng",
+  "scan_to_join": "Skann eller skriv inn koden.",
+  "copy_link": "Kopier lenke",
+  "copied": "Kopiert!",
+  "share": "Del",
+  "share_title": "Bli med i Pling-spillet mitt",
+  "share_spotify": "{name}:",
+  "choose_music": "Velg musikk",
+  "tab_decks": "Kortstokker",
+  "tab_blend": "Blanding",
+  "tab_blend_n": "Blanding ({count})",
+  "tab_spotify": "Spotify",
+  "tab_import": "Importer",
+  "own_music_desc": "Hvilken som helst app. Pling holder poeng.",
+  "now_playing": "Spiller nå «{name}».",
+  "play_these": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Spill denne ene sangen",
+        "countPlural=other": "Spill disse {count} sangene"
+      }
+    }
+  ],
+  "blend_intro": "Alle legger inn en spilleliste under Musikk. Felles sanger kommer først.",
+  "nobody_added": "Ingen har lagt inn musikk ennå.",
+  "overlap": "{shared} av {total} sanger er felles",
+  "how_many": "Hvor mange sanger",
+  "common_only": "Bare felles sanger",
+  "add_my_music": "Legg inn musikken min",
+  "play_blend": "Spill blandingen",
+  "kind_of_link": "Type lenke",
+  "link_label": "Lenke til {name}",
+  "link_invalid": "Lim inn en lenke fra Del → Kopier lenke.",
+  "blend_name": "Spotify Blend",
+  "blend_short": "Blander smaken til opptil 10 personer.",
+  "blend_how_1": "I Spotify: + → Blend, og inviter folk.",
+  "blend_how_2": "Åpne den: ⋯ → Del → Kopier lenke. Lim inn under.",
+  "blend_join": "Bli med i Spotify Blend",
+  "blend_host_tip": "Spill blandingen tilfeldig. Hopp til neste sang i Spotify, og start runden.",
+  "blend_use": "Bruk denne blandingen",
+  "blend_open": "▶ Åpne blandingen i Spotify",
+  "collab_name": "Samarbeidsspilleliste",
+  "collab_short": "Alle legger til sanger.",
+  "collab_how_1": "I Spotify: lag en spilleliste, trykk legg-til-person-ikonet, kopier lenken.",
+  "collab_how_2": "Lim den inn under.",
+  "collab_join": "Legg til sanger i spillelisten",
+  "collab_host_tip": "Spill spillelisten tilfeldig. Hopp til neste sang i Spotify, og start runden.",
+  "collab_use": "Bruk denne spillelisten",
+  "collab_open": "▶ Åpne spillelisten i Spotify",
+  "jam_name": "Spotify Jam",
+  "jam_short": "Felles kø for opptil 32. Bare verten trenger Premium.",
+  "jam_how_1": "I Spotify: spill noe, trykk enheter → Start en Jam.",
+  "jam_how_2": "Inviter → Del lenke → Kopier lenke. Lim inn under.",
+  "jam_join": "Bli med i Jam-en",
+  "jam_host_tip": "Hopp til neste sang i Spotify, og start runden.",
+  "jam_use": "Bruk denne Jam-en",
+  "jam_open": "▶ Åpne Jam-en i Spotify",
+  "add_your_music": "Legg inn musikken din",
+  "contribute_intro": "Verten blander alles lister. Sangene dine er skjult til de spilles.",
+  "spotify_link_intro": "Spillet bruker en {name}. Legg til sangene dine:",
+  "you_added": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Du la inn {playlist} · {count} sang",
+        "countPlural=other": "Du la inn {playlist} · {count} sanger"
+      }
+    }
+  ],
+  "remove": "Fjern",
+  "added_so_far": "Lagt inn så langt: {list}",
+  "add_n_songs": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Legg inn {count} sang",
+        "countPlural=other": "Legg inn {count} sanger"
+      }
+    }
+  ],
+  "replace_n_songs": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Bytt ut med {count} sang",
+        "countPlural=other": "Bytt ut med {count} sanger"
+      }
+    }
+  ],
+  "paste_songs": "Lim inn sanger",
+  "from_file": "Fra en fil",
+  "how_get_playlist": "Hvordan får jeg sangene mine?",
+  "help_computer_title": "Datamaskin:",
+  "help_computer": "åpne en spilleliste, merk alt (Ctrl+A / ⌘A), kopier, lim inn her.",
+  "help_phone_title": "Telefon:",
+  "help_phone": "Del → Kopier sanglenke, eller skriv «Artist - Tittel», én per linje.",
+  "list_name_placeholder": "Gi listen et navn (valgfritt)",
+  "list_name_label": "Listenavn",
+  "my_songs": "Sangene mine",
+  "file_error": "Fant ingen sanger i den filen.",
+  "file_csv": "En CSV med artist og tittel, f.eks. fra Exportify.",
+  "file_export": "Dataeksporten din fra Spotify: Playlist1.json eller YourLibrary.json.",
+  "err_locked_out": "Du er utestengt denne runden",
+  "err_name_empty": "Navnet kan ikke være tomt",
+  "err_no_round": "Ingen runde pågår",
+  "err_no_common": "Ingen sanger er på mer enn én liste ennå",
+  "err_no_usable": "Ingen brukbare sanger i den listen",
+  "err_nobody_added": "Ingen har lagt inn musikk ennå",
+  "err_nobody_buzzed": "Ingen har buzzet",
+  "err_nothing_to_buzz": "Det er ingenting å buzze for nå",
+  "err_host_only": "Bare verten kan gjøre det",
+  "err_pick_team": "Velg lag først",
+  "err_pick_team_buzz": "Velg hvilket lag du buzzer for",
+  "err_room_full": "Rommet er fullt",
+  "err_round_running": "Runden er allerede i gang",
+  "err_not_spotify": "Det er ikke en delingslenke fra Spotify",
+  "err_player_gone": "Den spilleren er ikke her",
+  "err_host_cant_buzz": "Verten kan ikke buzze",
+  "err_host_here": "Verten er fortsatt her",
+  "err_bad_room": "Den romkoden er ikke gyldig",
+  "err_generic": "Noe gikk galt"
+}

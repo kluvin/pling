@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #fffdf2;
+  --color-ink: #1c1917;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html {
+  overscroll-behavior: none;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+/* The 3D push button from the original Pling. */
+.pushable {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  outline-offset: 4px;
+  transition: filter 250ms;
+  user-select: none;
+  -webkit-user-select: none;
+  /* A long press must not open the callout menu, start a selection or pan the page. */
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.pushable .shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: hsl(0deg 0% 0% / 0.25);
+  transform: translateY(12px);
+  transition: transform 600ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.pushable .edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+}
+.pushable .front {
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 999px;
+  color: white;
+  transform: translateY(-6px);
+  transition: transform 600ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.pushable:not(:disabled):hover {
+  filter: brightness(110%);
+}
+.pushable:not(:disabled):active .front {
+  transform: translateY(-2px);
+  transition: transform 34ms;
+}
+.pushable:not(:disabled):active .shadow {
+  transform: translateY(1px);
+  transition: transform 34ms;
+}
+.pushable:disabled {
+  cursor: default;
+}
+.pushable:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@keyframes ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20%,
+  60% {
+    transform: rotate(-8deg);
+  }
+  40%,
+  80% {
+    transform: rotate(8deg);
+  }
+}
+.animate-ring {
+  animation: ring 500ms ease-in-out;
+}

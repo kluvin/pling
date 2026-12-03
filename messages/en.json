@@ -1,0 +1,280 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "red": "Red",
+  "blue": "Blue",
+  "someone": "Someone",
+  "close": "Close",
+  "language": "Language",
+  "and": "and",
+  "mode_vs": "Red vs Blue",
+  "mode_ffa": "Free-for-all",
+  "own_music": "Own music",
+  "n_songs": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} song",
+        "countPlural=other": "{count} songs"
+      }
+    }
+  ],
+  "home_tagline": "A music buzzer game for the living room.",
+  "home_new_vs": "New game · Red vs Blue",
+  "home_new_ffa": "New game · Free-for-all",
+  "home_join_label": "Or join a room",
+  "home_code_placeholder": "ROOM CODE",
+  "join": "Join",
+  "how_to_play": "How to play",
+  "rules_1": "The host makes a room. Everyone else joins with the code.",
+  "rules_2": "The host plays each song in Spotify, on a speaker.",
+  "rules_3": "Everyone else buzzes on their phone. First to PLING answers.",
+  "rules_4": "Wrong answer? You're out until the next song.",
+  "rules_vs": "Pick a team, or share one phone with a button per team.",
+  "rules_ffa": "Everyone for themselves.",
+  "rules_own": "Other music app? Pick Own music.",
+  "rules_spotify": "Let everyone pick songs: Music → Spotify.",
+  "joining": "Joining…",
+  "back_home": "Back home",
+  "invite_players": "Invite players",
+  "room": "Room",
+  "invite": "Invite",
+  "music": "Music",
+  "settings": "Settings",
+  "you_are_host": "You're the host",
+  "host_is": "Host: {name}",
+  "nobody": "nobody",
+  "you_are": "You are",
+  "here_count": "{count} here",
+  "reconnecting": "Reconnecting…",
+  "host_left": "The host left.",
+  "host_now": "Host now",
+  "song_of": "Song {number} · {name}",
+  "blend_outdated": "Someone changed their music. Rebuild the blend?",
+  "rebuild": "Rebuild",
+  "only_you_see": "Only you see this",
+  "start_any_app": "Play a song in any app, then start the round.",
+  "start_round": "Start round",
+  "play_in_spotify": "▶ Play in Spotify",
+  "skip_song": "Skip song",
+  "listening": "Listening…",
+  "locked_out_list": "Locked out: {names}",
+  "open_spotify_again": "Back to Spotify",
+  "end_round": "End round",
+  "for_team": "for {team}",
+  "pause_judge": "Pause the music.",
+  "wrong": "✗ Wrong",
+  "correct": "✓ Correct",
+  "point_to": "Point to {name}!",
+  "nobody_got_it": "Nobody got it",
+  "round_ended": "Round ended",
+  "next_song": "Next song",
+  "start_next_round": "Start next round",
+  "show_song": "Show song to players",
+  "fullscreen_enter": "⛶ Full screen",
+  "fullscreen_exit": "Exit full screen",
+  "fullscreen_ios_hint": "iPhone: Share → Add to Home Screen for full screen.",
+  "fullscreen_setting": "Screen",
+  "host_controls": "Host controls",
+  "buzzer": "Buzzer",
+  "which_team": "Which team?",
+  "shared_buzzer": "Shared buzzer",
+  "buzz_for_red": "Pling for Red",
+  "buzz_for_blue": "Pling for Blue",
+  "red_caps": "RED",
+  "blue_caps": "BLUE",
+  "waiting_host": "Waiting for the host…",
+  "locked_out": "Locked out for this song",
+  "know_it": "Know it?",
+  "your_answer": "Your answer!",
+  "buzzed": "{name} buzzed",
+  "you_scored": "You scored! 🎉",
+  "point_to_plain": "Point to {name}",
+  "round_over": "Round over",
+  "the_song_was": "The song was",
+  "add_to_blend": "Add my music",
+  "spotify_link_song": "Spotify song",
+  "name_in_spotify": "Name shows in Spotify.",
+  "from_lists": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "From {names}'s list",
+        "countPlural=other": "From {names}'s lists"
+      }
+    }
+  ],
+  "open_in_spotify": "Open in Spotify",
+  "take_point": "Take a point from {name}",
+  "give_point": "Give a point to {name}",
+  "no_players_yet": "No players yet",
+  "waiting_players": "Waiting for players…",
+  "your_name": "Your name",
+  "save": "Save",
+  "your_team": "Your team",
+  "shared": "Shared",
+  "seconds_to_guess": "Seconds to guess",
+  "seconds_to_answer": "Seconds to answer",
+  "less": "Less: {label}",
+  "more": "More: {label}",
+  "game_mode": "Game mode (resets scores)",
+  "hand_over": "Hand over hosting",
+  "reset_confirm": "Reset all scores to 0?",
+  "reset_scores": "Reset scores",
+  "scan_to_join": "Scan or enter the code.",
+  "copy_link": "Copy link",
+  "copied": "Copied!",
+  "share": "Share",
+  "share_title": "Join my Pling game",
+  "share_spotify": "{name}:",
+  "choose_music": "Choose music",
+  "tab_decks": "Decks",
+  "tab_blend": "Blend",
+  "tab_blend_n": "Blend ({count})",
+  "tab_spotify": "Spotify",
+  "tab_import": "Import",
+  "own_music_desc": "Any app. Pling keeps score.",
+  "now_playing": "Now playing “{name}”.",
+  "play_these": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Play this {count} song",
+        "countPlural=other": "Play these {count} songs"
+      }
+    }
+  ],
+  "blend_intro": "Everyone adds a playlist under Music. Shared songs come first.",
+  "nobody_added": "Nobody has added music yet.",
+  "overlap": "{shared} of {total} songs shared",
+  "how_many": "How many songs",
+  "common_only": "Only shared songs",
+  "add_my_music": "Add my music",
+  "play_blend": "Play the blend",
+  "kind_of_link": "Kind of link",
+  "link_label": "{name} link",
+  "link_invalid": "Paste a link from Share → Copy link.",
+  "blend_name": "Spotify Blend",
+  "blend_short": "Mixes the taste of up to 10 people.",
+  "blend_how_1": "In Spotify: + → Blend, and invite people.",
+  "blend_how_2": "Open it: ⋯ → Share → Copy link. Paste below.",
+  "blend_join": "Join the Spotify Blend",
+  "blend_host_tip": "Shuffle the Blend. Skip a song in Spotify, then start the round.",
+  "blend_use": "Use this Blend",
+  "blend_open": "▶ Open the Blend in Spotify",
+  "collab_name": "Collaborative playlist",
+  "collab_short": "Everyone adds songs.",
+  "collab_how_1": "In Spotify: make a playlist, tap the add-person icon, copy the link.",
+  "collab_how_2": "Paste it below.",
+  "collab_join": "Add songs to the playlist",
+  "collab_host_tip": "Shuffle the playlist. Skip a song in Spotify, then start the round.",
+  "collab_use": "Use this playlist",
+  "collab_open": "▶ Open the playlist in Spotify",
+  "jam_name": "Spotify Jam",
+  "jam_short": "Live queue for up to 32. Only the host needs Premium.",
+  "jam_how_1": "In Spotify: play something, tap devices → Start a Jam.",
+  "jam_how_2": "Invite → Share link → Copy link. Paste below.",
+  "jam_join": "Join the Jam",
+  "jam_host_tip": "Skip a song in Spotify, then start the round.",
+  "jam_use": "Use this Jam",
+  "jam_open": "▶ Open the Jam in Spotify",
+  "add_your_music": "Add your music",
+  "contribute_intro": "The host mixes everyone's lists. Your songs stay hidden until they play.",
+  "spotify_link_intro": "This game plays from a {name}. Add your songs:",
+  "you_added": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "You added {playlist} · {count} song",
+        "countPlural=other": "You added {playlist} · {count} songs"
+      }
+    }
+  ],
+  "remove": "Remove",
+  "added_so_far": "Added so far: {list}",
+  "add_n_songs": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Add {count} song",
+        "countPlural=other": "Add {count} songs"
+      }
+    }
+  ],
+  "replace_n_songs": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Replace with {count} song",
+        "countPlural=other": "Replace with {count} songs"
+      }
+    }
+  ],
+  "paste_songs": "Paste songs",
+  "from_file": "From a file",
+  "how_get_playlist": "How do I get my songs?",
+  "help_computer_title": "Computer:",
+  "help_computer": "open a playlist, select all (Ctrl+A / ⌘A), copy, paste here.",
+  "help_phone_title": "Phone:",
+  "help_phone": "Share → Copy song link, or type “Artist - Title”, one per line.",
+  "list_name_placeholder": "Name this list (optional)",
+  "list_name_label": "List name",
+  "my_songs": "My songs",
+  "file_error": "Couldn't find any songs in that file.",
+  "file_csv": "A playlist CSV with artist and title, e.g. from Exportify.",
+  "file_export": "Your Spotify data export: Playlist1.json or YourLibrary.json.",
+  "err_locked_out": "Locked out this round",
+  "err_name_empty": "Name can't be empty",
+  "err_no_round": "No round running",
+  "err_no_common": "No songs are on more than one list yet",
+  "err_no_usable": "No usable songs in that list",
+  "err_nobody_added": "Nobody has added music yet",
+  "err_nobody_buzzed": "Nobody has buzzed",
+  "err_nothing_to_buzz": "Nothing to buzz for right now",
+  "err_host_only": "Only the host can do that",
+  "err_pick_team": "Pick a team first",
+  "err_pick_team_buzz": "Pick a team to buzz for",
+  "err_room_full": "Room is full",
+  "err_round_running": "Round already running",
+  "err_not_spotify": "That isn't a Spotify share link",
+  "err_player_gone": "That player isn't here",
+  "err_host_cant_buzz": "The host can't buzz",
+  "err_host_here": "The host is still here",
+  "err_bad_room": "That room code isn't valid",
+  "err_generic": "Something went wrong"
+}
