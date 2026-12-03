@@ -76,6 +76,7 @@ with Spotify.
 | `src/shared/decks.ts` | Built-in starter decks. |
 | `src/server/index.ts` | The Worker and the `Room` Durable Object. |
 | `src/client/` | The React app. |
+| `messages/en.json`, `messages/nb.json` | UI text in English and Norwegian (Bokmål), compiled by Paraglide. |
 | `cloudflare.config.ts` | Worker, static assets and the `Room` Durable Object, for the `cf` CLI. |
 | `test/` | Unit tests (Vitest). |
 
@@ -93,6 +94,20 @@ npm test           # unit tests
 npm run typecheck
 npm run preview    # build, then run the production build locally
 ```
+
+## Languages
+
+The UI is in English and Norwegian (Bokmål), using [Paraglide](https://paraglidejs.com).
+A saved choice wins, then the browser's language (`nb`, `nn` and `no` all get
+Norwegian), then English. Players switch under **Settings → Language** or on the
+home page.
+
+To change or add text, edit `messages/en.json` and `messages/nb.json` (same keys
+in both) and use it as `m.key()` from `src/client/i18n.ts`. `npm run i18n`
+compiles the messages to `src/paraglide/` (also done by `npm install`, `dev`
+and `build`). The message-format plugin is loaded from `node_modules`, not a
+CDN, so builds work offline. The server sends errors in English; the client
+translates the ones it knows (`translateServerError`).
 
 ## Deploying to Cloudflare
 

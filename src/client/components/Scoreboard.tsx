@@ -1,5 +1,6 @@
 import type { ClientMessage } from "../../shared/game";
 import type { RoomView } from "../../shared/view";
+import { m } from "../i18n";
 
 const TEAM_TILE = {
   red: "bg-gradient-to-b from-red-500 to-red-600",
@@ -9,10 +10,10 @@ const TEAM_TILE = {
 function Adjust({ onAdjust, label }: { onAdjust: (delta: 1 | -1) => void; label: string }) {
   return (
     <div className="flex gap-1">
-      <button aria-label={`Take a point from ${label}`} className="h-8 w-8 rounded-lg bg-black/10 font-bold hover:bg-black/20" onClick={() => onAdjust(-1)}>
+      <button aria-label={m.take_point({ name: label })} className="h-8 w-8 rounded-lg bg-black/10 font-bold hover:bg-black/20" onClick={() => onAdjust(-1)}>
         −
       </button>
-      <button aria-label={`Give a point to ${label}`} className="h-8 w-8 rounded-lg bg-black/10 font-bold hover:bg-black/20" onClick={() => onAdjust(1)}>
+      <button aria-label={m.give_point({ name: label })} className="h-8 w-8 rounded-lg bg-black/10 font-bold hover:bg-black/20" onClick={() => onAdjust(1)}>
         +
       </button>
     </div>
@@ -34,13 +35,13 @@ export function Scoreboard({ view, send, highlight }: { view: RoomView; send: (m
               className={`rounded-2xl p-3 text-white ${TEAM_TILE[team]} ${highlight === team ? "ring-4 ring-amber-400" : ""}`}
             >
               <div className="flex items-center justify-between">
-                <span className="text-sm uppercase tracking-wider opacity-80">{team === "red" ? "Red" : "Blue"}</span>
-                {isHost && <Adjust onAdjust={adjust(team)} label={team} />}
+                <span className="text-sm uppercase tracking-wider opacity-80">{team === "red" ? m.red() : m.blue()}</span>
+                {isHost && <Adjust onAdjust={adjust(team)} label={team === "red" ? m.red() : m.blue()} />}
               </div>
               <p className="text-5xl font-black tabular-nums" data-testid={`score-${team}`}>
                 {view.scores[team] ?? 0}
               </p>
-              <p className="truncate text-xs opacity-80">{members.map((m) => m.name).join(", ") || "No players yet"}</p>
+              <p className="truncate text-xs opacity-80">{members.map((m) => m.name).join(", ") || m.no_players_yet()}</p>
             </div>
           );
         })}
@@ -53,7 +54,7 @@ export function Scoreboard({ view, send, highlight }: { view: RoomView; send: (m
     .sort((a, b) => (view.scores[b.id] ?? 0) - (view.scores[a.id] ?? 0));
   return (
     <ul className="space-y-2">
-      {ranked.length === 0 && <li className="text-center text-sm text-stone-500">Waiting for players…</li>}
+      {ranked.length === 0 && <li className="text-center text-sm text-stone-500">{m.waiting_players()}</li>}
       {ranked.map((p) => (
         <li
           key={p.id}

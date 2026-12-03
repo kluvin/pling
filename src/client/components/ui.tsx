@@ -1,4 +1,5 @@
 import { useEffect, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { m } from "../i18n";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "success";
 
@@ -39,7 +40,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold">{title}</h2>
-          <button aria-label="Close" className="rounded-full p-2 text-stone-500 hover:bg-stone-200" onClick={onClose}>
+          <button aria-label={m.close()} className="rounded-full p-2 text-stone-500 hover:bg-stone-200" onClick={onClose}>
             ✕
           </button>
         </div>

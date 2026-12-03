@@ -10,6 +10,7 @@ import { SettingsModal } from "./components/SettingsModal";
 import { ShareModal } from "./components/ShareModal";
 import { Button } from "./components/ui";
 import { useNow, useRoom } from "./useRoom";
+import { m } from "./i18n";
 
 type Dialog = "share" | "deck" | "settings" | "contribute" | null;
 
@@ -23,8 +24,8 @@ export function Room({ code, mode }: { code: string; mode: Mode | null }) {
     return (
       <main className="grid min-h-dvh place-items-center p-6 text-center">
         <div className="space-y-4">
-          <p className="text-stone-500">{error ?? "Joining room…"}</p>
-          {error && <Button onClick={() => navigate("/")}>Back home</Button>}
+          <p className="text-stone-500">{error ?? m.joining()}</p>
+          {error && <Button onClick={() => navigate("/")}>{m.back_home()}</Button>}
         </div>
       </main>
     );
@@ -42,37 +43,37 @@ export function Room({ code, mode }: { code: string; mode: Mode | null }) {
     >
       <header className="flex items-center justify-between gap-2">
         {/* min-w-0 + truncate: a long room code must never push the page wider than the phone. */}
-        <button className="min-w-0 text-left" onClick={() => setDialog("share")} aria-label="Invite players">
-          <span className="block text-xs uppercase tracking-wider text-stone-400">Room</span>
+        <button className="min-w-0 text-left" onClick={() => setDialog("share")} aria-label={m.invite_players()}>
+          <span className="block text-xs uppercase tracking-wider text-stone-400">{m.room()}</span>
           <span className="block truncate text-lg font-black tracking-widest" data-testid="room-code">
             {view.code}
           </span>
         </button>
         <div className="flex shrink-0">
           <Button variant="ghost" className="px-2.5! whitespace-nowrap" onClick={() => setDialog("share")}>
-            Invite
+            {m.invite()}
           </Button>
           <Button variant="ghost" className="px-2.5! whitespace-nowrap" onClick={() => setDialog(isHost ? "deck" : "contribute")}>
-            Music
+            {m.music()}
           </Button>
           <Button variant="ghost" className="px-2.5! whitespace-nowrap" onClick={() => setDialog("settings")}>
-            Settings
+            {m.settings()}
           </Button>
         </div>
       </header>
 
       <p className="-mt-3 text-sm text-stone-500">
-        {isHost ? "You're the host" : `Host: ${host?.name ?? "nobody"}`} · You are <b className="text-ink">{me?.name}</b>
+        {isHost ? m.you_are_host() : m.host_is({ name: host?.name ?? m.nobody() })} · {m.you_are()} <b className="text-ink">{me?.name}</b>
         {" · "}
-        {view.players.filter((p) => p.online).length} here
+        {m.here_count({ count: view.players.filter((p) => p.online).length })}
       </p>
 
-      {!connected && <p className="rounded-xl bg-stone-200 px-3 py-2 text-center text-sm">Reconnecting…</p>}
+      {!connected && <p className="rounded-xl bg-stone-200 px-3 py-2 text-center text-sm">{m.reconnecting()}</p>}
 
       {!isHost && !view.hostOnline && (
         <div className="flex items-center justify-between gap-3 rounded-xl bg-amber-100 px-3 py-2 text-sm">
-          <span>The host left. Someone else takes over shortly.</span>
-          <Button onClick={() => send({ t: "claimHost" })}>Host now</Button>
+          <span>{m.host_left()}</span>
+          <Button onClick={() => send({ t: "claimHost" })}>{m.host_now()}</Button>
         </div>
       )}
 

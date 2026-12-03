@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Track } from "../../shared/game";
 import { parseImportFile, parsePastedTracks, type ImportedPlaylist } from "../../shared/spotify";
 import { Button } from "./ui";
+import { m } from "../i18n";
 
 type Tab = "paste" | "file";
 
@@ -20,7 +21,7 @@ export function ImportPanel({ actionLabel, onPick }: { actionLabel: (count: numb
     const found: ImportedPlaylist[] = [];
     for (const file of Array.from(files)) found.push(...parseImportFile(file.name, await file.text()));
     setLists(found);
-    if (found.length === 0) setFileError("Couldn't find any songs in that file.");
+    if (found.length === 0) setFileError(m.file_error());
   }
 
   const tabClass = (t: Tab) => `flex-1 rounded-lg py-1.5 text-sm ${tab === t ? "bg-white shadow-sm" : "text-stone-500"}`;
@@ -29,24 +30,23 @@ export function ImportPanel({ actionLabel, onPick }: { actionLabel: (count: numb
     <div className="space-y-3">
       <div className="flex gap-1 rounded-xl bg-stone-200 p-1">
         <button className={tabClass("paste")} onClick={() => setTab("paste")}>
-          Paste songs
+          {m.paste_songs()}
         </button>
         <button className={tabClass("file")} onClick={() => setTab("file")}>
-          From a file
+          {m.from_file()}
         </button>
       </div>
 
       {tab === "paste" && (
         <>
           <details className="text-sm font-medium text-stone-600">
-            <summary className="cursor-pointer">How do I get my playlist?</summary>
+            <summary className="cursor-pointer">{m.how_get_playlist()}</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5">
               <li>
-                <b>Spotify on a computer:</b> open the playlist, click a song, press Ctrl+A (⌘A on Mac), then Ctrl+C (⌘C).
-                Paste here: you get one link per song.
+                <b>{m.help_computer_title()}</b> {m.help_computer()}
               </li>
               <li>
-                <b>On a phone:</b> share single songs (Share → Copy song link), or type “Artist - Title”, one per line.
+                <b>{m.help_phone_title()}</b> {m.help_phone()}
               </li>
             </ul>
           </details>
@@ -58,12 +58,12 @@ export function ImportPanel({ actionLabel, onPick }: { actionLabel: (count: numb
           />
           <input
             className="w-full rounded-xl bg-white px-3 py-2 ring-1 ring-stone-300"
-            placeholder="Name this list (optional)"
-            aria-label="List name"
+            placeholder={m.list_name_placeholder()}
+            aria-label={m.list_name_label()}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          <Button className="w-full" disabled={pastedTracks.length === 0} onClick={() => onPick(name || "My songs", pastedTracks)}>
+          <Button className="w-full" disabled={pastedTracks.length === 0} onClick={() => onPick(name || m.my_songs(), pastedTracks)}>
             {actionLabel(pastedTracks.length)}
           </Button>
         </>
@@ -71,16 +71,10 @@ export function ImportPanel({ actionLabel, onPick }: { actionLabel: (count: numb
 
       {tab === "file" && (
         <div className="space-y-3 text-sm font-medium text-stone-600">
-          <p>Pick one of these. The file is read on this device; only the song list is sent to the room.</p>
+          <p>{m.file_intro()}</p>
           <ul className="list-disc space-y-1 pl-5">
-            <li>
-              A playlist <b>CSV</b>, for example from a playlist export tool like Exportify, or any sheet with artist and title
-              columns.
-            </li>
-            <li>
-              Your <b>Spotify data export</b>: Account → Privacy settings → Download your data. Pick <code>Playlist1.json</code> or{" "}
-              <code>YourLibrary.json</code> from the zip.
-            </li>
+            <li>{m.file_csv()}</li>
+            <li>{m.file_export()}</li>
           </ul>
           <input type="file" accept=".csv,.json,.txt,text/csv,application/json,text/plain" multiple onChange={(e) => readFiles(e.target.files)} />
           {fileError && <p className="text-red-600">{fileError}</p>}

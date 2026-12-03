@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { ClientMessage, GameEvent, Mode } from "../shared/game";
 import type { RoomView, ServerMessage } from "../shared/view";
 import { playerId, savedName } from "./identity";
+import { translateServerError } from "./i18n";
 
 export interface RoomConnection {
   view: RoomView | null;
@@ -37,7 +38,7 @@ export function useRoom(code: string, mode: Mode | null): RoomConnection {
         setLastBuzz({ ...msg.event, at: Date.now() });
         ringBell();
       } else if (msg.t === "error") {
-        setError(msg.message);
+        setError(translateServerError(msg.message));
         clearTimeout(errorTimer.current);
         errorTimer.current = setTimeout(() => setError(null), 3500);
       }

@@ -1,41 +1,48 @@
 import type { SpotifyLinkKind } from "../shared/game";
+import { m } from "./i18n";
 
-/** Copy for each kind of Spotify link a host can share with the room. */
-export const LINK_KINDS: Record<
-  SpotifyLinkKind,
-  { name: string; short: string; how: string[]; join: string; hostTip: string }
-> = {
-  blend: {
-    name: "Spotify Blend",
-    short: "Spotify mixes the taste of up to 10 people into one playlist.",
-    how: [
-      "In Spotify, tap Search → Blend (or + → Blend) and invite people.",
-      "Open the Blend, tap ⋯ → Share → Copy link, and paste it here.",
-      "Players get a button to join the Blend from their phones.",
-    ],
-    join: "Join the Spotify Blend",
-    hostTip: "Play the Blend on shuffle. Skip to the next song in Spotify, then start the round.",
-  },
-  collab: {
-    name: "Collaborative playlist",
-    short: "Everyone adds songs from their own phone.",
-    how: [
-      "In Spotify, make a playlist, tap the add-person icon and copy the invite link.",
-      "Paste the link here.",
-      "Players get a button to open the playlist and add their songs.",
-    ],
-    join: "Add songs to the playlist",
-    hostTip: "Play the playlist on shuffle. Skip to the next song in Spotify, then start the round.",
-  },
-  jam: {
-    name: "Spotify Jam",
-    short: "A shared live queue for up to 32 people. Only the host needs Premium.",
-    how: [
-      "In Spotify, start playing something, tap the devices icon → Start a Jam.",
-      "Tap Invite → Share link → Copy link, and paste it here.",
-      "Players get a button to join the Jam and queue songs from their phones.",
-    ],
-    join: "Join the Jam",
-    hostTip: "Players queue songs in the Jam. Skip to the next song in Spotify, then start the round.",
-  },
-};
+interface LinkKindText {
+  name: string;
+  short: string;
+  how: string[];
+  join: string;
+  hostTip: string;
+  use: string;
+  open: string;
+}
+
+/** Text for each kind of Spotify link a host can share with the room, in the current language. */
+export function linkKind(kind: SpotifyLinkKind): LinkKindText {
+  switch (kind) {
+    case "blend":
+      return {
+        name: m.blend_name(),
+        short: m.blend_short(),
+        how: [m.blend_how_1(), m.blend_how_2(), m.blend_how_3()],
+        join: m.blend_join(),
+        hostTip: m.blend_host_tip(),
+        use: m.blend_use(),
+        open: m.blend_open(),
+      };
+    case "collab":
+      return {
+        name: m.collab_name(),
+        short: m.collab_short(),
+        how: [m.collab_how_1(), m.collab_how_2(), m.collab_how_3()],
+        join: m.collab_join(),
+        hostTip: m.collab_host_tip(),
+        use: m.collab_use(),
+        open: m.collab_open(),
+      };
+    case "jam":
+      return {
+        name: m.jam_name(),
+        short: m.jam_short(),
+        how: [m.jam_how_1(), m.jam_how_2(), m.jam_how_3()],
+        join: m.jam_join(),
+        hostTip: m.jam_host_tip(),
+        use: m.jam_use(),
+        open: m.jam_open(),
+      };
+  }
+}
