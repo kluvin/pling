@@ -2,6 +2,7 @@ import type { ClientMessage } from "../../shared/game";
 import type { RoomView } from "../../shared/view";
 import { blendOptions } from "../blendOptions";
 import { keyName, playerName } from "../format";
+import { LINK_KINDS } from "../spotifyLinks";
 import { Countdown } from "./Countdown";
 import { TrackCard } from "./TrackCard";
 import { Button } from "./ui";
@@ -10,14 +11,21 @@ const PLAY_LINK =
   "block w-full rounded-2xl bg-[#1DB954] px-6 py-5 text-center text-xl font-black text-black shadow-md transition hover:brightness-105 active:scale-[0.99]";
 
 export function HostPanel({ view, now, send }: { view: RoomView; now: number; send: (m: ClientMessage) => void }) {
-  const { round, track, deck } = view;
+  const { round, track, deck, spotifyLink } = view;
   const ownMusic = !deck;
+  const linkInfo = spotifyLink && LINK_KINDS[spotifyLink.kind];
 
   return (
     <section className="space-y-4" aria-label="Host controls">
       <p className="text-center text-sm text-stone-500">
-        Song {view.roundNo} · {deck ? deck.name : "Own music"}
+        Song {view.roundNo} · {deck ? deck.name : linkInfo ? linkInfo.name : "Own music"}
       </p>
+
+      {spotifyLink && linkInfo && (round.phase === "idle" || round.phase === "over") && (
+        <a className={PLAY_LINK} href={spotifyLink.url} target="_blank" rel="noreferrer">
+          ▶ Open the {linkInfo.name.replace("Spotify ", "")} in Spotify
+        </a>
+      )}
 
       {view.blendOutdated && (round.phase === "idle" || round.phase === "over") && (
         <div className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm ring-1 ring-emerald-200">
@@ -34,7 +42,9 @@ export function HostPanel({ view, now, send }: { view: RoomView; now: number; se
         <div className="space-y-3">
           {ownMusic || !track?.url ? (
             <>
-              <p className="text-center text-sm text-stone-600">Start a song in any music app, then start the round.</p>
+              <p className="text-center text-sm text-stone-600">
+                {linkInfo ? linkInfo.hostTip : "Start a song in any music app, then start the round."}
+              </p>
               <Button className="w-full py-5 text-xl" onClick={() => send({ t: "start" })}>
                 Start round
               </Button>

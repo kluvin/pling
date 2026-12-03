@@ -278,3 +278,30 @@ describe("blend bookkeeping", () => {
     expect(() => act(s, "host", { t: "withdraw" })).toThrow("handled by the server");
   });
 });
+
+describe("Spotify links (Blend, collaborative playlist, Jam)", () => {
+  it("switches to own-music rounds and shows the link to everyone", async () => {
+    const { setSpotifyLink } = await import("../src/shared/game");
+    let s = join(room(), ["host", "p"]);
+    s = setSpotifyLink(s, { kind: "jam", url: "https://open.spotify.com/socialsession/abc" }, seq());
+    expect(s.deck).toBeNull();
+    expect(viewFor(s, null, "p").spotifyLink).toEqual({ kind: "jam", url: "https://open.spotify.com/socialsession/abc" });
+    // Own-music rounds still work.
+    s = act(s, "host", { t: "start" }).state;
+    expect(s.round.phase).toBe("playing");
+  });
+
+  it("is cleared when the host picks a deck or plain own music", async () => {
+    const { setSpotifyLink } = await import("../src/shared/game");
+    let s = setSpotifyLink(join(room(), ["host"]), { kind: "blend", url: "https://open.spotify.com/playlist/x" }, seq());
+    expect(setDeck(s, { id: "d", name: "Deck", size: 3 }, seq()).spotifyLink).toBeNull();
+    expect(setDeck(s, null, seq()).spotifyLink).toBeNull();
+  });
+
+  it("is host-only and handled by the server", async () => {
+    const { isHostOnly } = await import("../src/shared/game");
+    const msg: ClientMessage = { t: "spotifyLink", kind: "collab", url: "https://open.spotify.com/playlist/x" };
+    expect(isHostOnly(msg)).toBe(true);
+    expect(() => act(join(room(), ["host"]), "host", msg)).toThrow("handled by the server");
+  });
+});

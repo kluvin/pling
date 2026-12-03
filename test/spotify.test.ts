@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanTrack, parseCsvTracks, parseImportFile, parsePastedTracks, parseSpotifyExport, parseSpotifyTrackId, trackUrl } from "../src/shared/spotify";
+import { cleanSpotifyShareUrl, cleanTrack, parseCsvTracks, parseImportFile, parsePastedTracks, parseSpotifyExport, parseSpotifyTrackId, trackUrl } from "../src/shared/spotify";
 
 const ID = "3SFXsFpeGmBTtQvKiwYMDA";
 const ID2 = "7ouMYWpwJ422jRcDASZB7P";
@@ -105,5 +105,24 @@ describe("more import formats", () => {
     expect(parseImportFile("YourLibrary.json", JSON.stringify({ tracks: [{ track: "Y", artist: "Z" }] }))[0].name).toBe("Liked songs");
     expect(parseImportFile("links.txt", `https://open.spotify.com/track/${ID}`)).toEqual([{ name: "links", tracks: [{ spotifyId: ID, title: undefined, artist: undefined }] }]);
     expect(parseImportFile("broken.json", "{nope")).toEqual([]);
+  });
+});
+
+describe("Spotify share links", () => {
+  it("accepts Spotify's own share links and strips text around them", () => {
+    expect(cleanSpotifyShareUrl("https://open.spotify.com/playlist/37i9dQZF1EJ?si=abc&pt=1")).toBe(
+      "https://open.spotify.com/playlist/37i9dQZF1EJ?si=abc&pt=1",
+    );
+    expect(cleanSpotifyShareUrl("Join my Jam on Spotify! https://spotify.link/AbCdEf")).toBe("https://spotify.link/AbCdEf");
+    expect(cleanSpotifyShareUrl("http://open.spotify.com/socialsession/xyz#top")).toBe("https://open.spotify.com/socialsession/xyz");
+  });
+
+  it("rejects anything else", () => {
+    expect(cleanSpotifyShareUrl("https://evil.example/open.spotify.com")).toBeNull();
+    expect(cleanSpotifyShareUrl("https://open.spotify.com.evil.example/x")).toBeNull();
+    expect(cleanSpotifyShareUrl("javascript:alert(1)")).toBeNull();
+    expect(cleanSpotifyShareUrl("no link here")).toBeNull();
+    expect(cleanSpotifyShareUrl(42)).toBeNull();
+    expect(cleanSpotifyShareUrl(`https://open.spotify.com/${"a".repeat(600)}`)).toBeNull();
   });
 });

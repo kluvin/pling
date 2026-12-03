@@ -1,4 +1,4 @@
-import type { BlendStats, Deck, DeckMeta, GameEvent, Mode, Round, RoomState, Seat, Settings } from "./game";
+import type { BlendStats, Deck, DeckMeta, GameEvent, Mode, Round, RoomState, Seat, Settings, SpotifyLink } from "./game";
 import { trackUrl } from "./spotify";
 
 export interface TrackView {
@@ -33,6 +33,7 @@ export interface RoomView {
   scores: Record<string, number>;
   settings: Settings;
   deck: DeckMeta | null;
+  spotifyLink: SpotifyLink | null;
   roundNo: number;
   round: Round;
   revealed: boolean;
@@ -67,6 +68,7 @@ export function viewFor(state: RoomState, deck: Deck | null, you: string): RoomV
     scores: state.scores,
     settings: state.settings,
     deck: state.deck,
+    spotifyLink: state.spotifyLink,
     roundNo: state.roundNo,
     round: state.round,
     revealed: state.revealed,

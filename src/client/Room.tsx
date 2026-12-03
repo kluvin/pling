@@ -94,7 +94,7 @@ export function Room({ code, mode }: { code: string; mode: Mode | null }) {
         </div>
       )}
 
-      {dialog === "share" && <ShareModal code={view.code} onClose={() => setDialog(null)} />}
+      {dialog === "share" && <ShareModal code={view.code} spotifyLink={view.spotifyLink} onClose={() => setDialog(null)} />}
       {dialog === "deck" && (
         <DeckPicker view={view} send={send} onClose={() => setDialog(null)} onAddMusic={() => setDialog("contribute")} />
       )}

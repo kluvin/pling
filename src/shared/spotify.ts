@@ -15,6 +15,27 @@ function allTrackIds(input: string): string[] {
   return [...input.matchAll(new RegExp(TRACK_ID_SOURCE, "g"))].map((m) => m[1]);
 }
 
+// Hosts that Spotify uses for share links (open.spotify.com/playlist/…,
+// open.spotify.com/socialsession/… for Jams, and spotify.link short links).
+// Only these are accepted, so a host can't push arbitrary links to players.
+const SHARE_HOSTS = new Set(["open.spotify.com", "spotify.link", "spotify.app.link"]);
+
+/** Returns a normalized Spotify share link, or null if it isn't one. */
+export function cleanSpotifyShareUrl(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  const match = /https?:\/\/\S+/i.exec(input.trim()); // share text can include words around the link
+  if (!match || match[0].length > 500) return null;
+  try {
+    const url = new URL(match[0]);
+    if (!SHARE_HOSTS.has(url.hostname.toLowerCase())) return null;
+    url.protocol = "https:";
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
 /** A link that opens the track in Spotify, or a Spotify search when we only know the name. */
 export function trackUrl(track: Track): string | null {
   if (track.spotifyId) return `https://open.spotify.com/track/${track.spotifyId}`;

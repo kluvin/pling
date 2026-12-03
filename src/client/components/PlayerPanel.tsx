@@ -1,6 +1,7 @@
 import type { ClientMessage, Team } from "../../shared/game";
 import type { RoomView } from "../../shared/view";
 import { keyName, playerName } from "../format";
+import { LINK_KINDS } from "../spotifyLinks";
 import { Countdown } from "./Countdown";
 import { TrackCard } from "./TrackCard";
 import { Button, PushButton } from "./ui";
@@ -89,7 +90,16 @@ export function PlayerPanel({
 
       {view.track && <TrackCard track={view.track} label="The song was" showLink />}
 
-      {round.phase === "idle" && !view.contributions.some((c) => c.playerId === view.you) && (
+      {view.spotifyLink ? (
+        <a
+          className="rounded-xl bg-[#1DB954] px-5 py-3 text-center font-bold text-black shadow-sm"
+          href={view.spotifyLink.url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {LINK_KINDS[view.spotifyLink.kind].join}
+        </a>
+      ) : round.phase === "idle" && !view.contributions.some((c) => c.playerId === view.you) && (
         <Button variant="secondary" onClick={onAddMusic}>
           Add your music to the blend
         </Button>

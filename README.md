@@ -20,13 +20,28 @@ and a React app served as static assets from the same Worker.
    locks that team (or player) out for the rest of the song.
 
 **Music:** the host picks a built-in deck, imports a list, starts a **Blend**,
-or chooses **Own music** and plays anything from any app.
+shares a **Spotify Blend, collaborative playlist or Jam**, or chooses
+**Own music** and plays anything from any app.
 
 **Blend:** every player can add their own playlist from their phone (**Music**
 at the top). The host mixes them: songs that are on several lists come first,
 then an equal share from each list, however long it is. Optionally keep only the
 songs you have in common. When a song is revealed, it shows whose list it came
 from. Nobody sees what others added until it's played.
+
+**Spotify Blend, collaborative playlist or Jam:** let Spotify collect the music.
+The host makes one in Spotify, copies its share link and pastes it under
+**Music → Spotify**. Players get a button (*Join the Spotify Blend*, *Add songs
+to the playlist* or *Join the Jam*) that opens it in their own Spotify app. The
+host plays it on shuffle, skips to the next song and starts each round; Pling
+does the buzzers and scores. Pling can't see these songs, so there's no reveal
+card. Only links on Spotify's own domains (`open.spotify.com`, `spotify.link`)
+are accepted.
+
+- **Spotify Blend:** mixes the taste of up to 10 people into one playlist.
+- **Collaborative playlist:** everyone adds songs from their phone.
+- **Spotify Jam:** a shared live queue for up to 32 people. Only the host needs
+  Premium.
 
 **Getting a playlist in** (for a blend or as the deck):
 

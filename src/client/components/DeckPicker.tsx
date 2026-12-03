@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { BUILTIN_DECKS } from "../../shared/decks";
-import { BLEND_SIZES, type ClientMessage } from "../../shared/game";
+import { BLEND_SIZES, SPOTIFY_LINK_KINDS, type ClientMessage, type SpotifyLinkKind } from "../../shared/game";
+import { cleanSpotifyShareUrl } from "../../shared/spotify";
 import type { RoomView } from "../../shared/view";
 import { blendOptions, saveBlendOptions } from "../blendOptions";
+import { LINK_KINDS } from "../spotifyLinks";
 import { ImportPanel } from "./ImportPanel";
 import { Button, Modal } from "./ui";
 
-type Tab = "decks" | "blend" | "import";
+type Tab = "decks" | "blend" | "spotify" | "import";
 
 export function DeckPicker({
   view,
@@ -19,7 +21,7 @@ export function DeckPicker({
   onClose: () => void;
   onAddMusic: () => void;
 }) {
-  const [tab, setTab] = useState<Tab>(view.contributions.length > 0 ? "blend" : "decks");
+  const [tab, setTab] = useState<Tab>(view.spotifyLink ? "spotify" : view.contributions.length > 0 ? "blend" : "decks");
   const choose = (msg: ClientMessage) => {
     send(msg);
     onClose();
@@ -37,6 +39,9 @@ export function DeckPicker({
         <button className={tabClass("blend")} onClick={() => setTab("blend")}>
           Blend{view.contributions.length > 0 ? ` (${view.contributions.length})` : ""}
         </button>
+        <button className={tabClass("spotify")} onClick={() => setTab("spotify")}>
+          Spotify
+        </button>
         <button className={tabClass("import")} onClick={() => setTab("import")}>
           Import
         </button>
@@ -50,7 +55,7 @@ export function DeckPicker({
               <span className="text-sm opacity-60">{d.tracks.length} songs</span>
             </button>
           ))}
-          <button className={option(!view.deck)} onClick={() => choose({ t: "ownMusic" })}>
+          <button className={option(!view.deck && !view.spotifyLink)} onClick={() => choose({ t: "ownMusic" })}>
             <span>
               <span className="block">Own music</span>
               <span className="block text-sm font-medium opacity-60">Play anything from any app. Pling only does buzzers and scores.</span>
@@ -63,6 +68,8 @@ export function DeckPicker({
       )}
 
       {tab === "blend" && <BlendTab view={view} onBuild={(msg) => choose(msg)} onAddMusic={onAddMusic} />}
+
+      {tab === "spotify" && <SpotifyTab view={view} onUse={(msg) => choose(msg)} />}
 
       {tab === "import" && (
         <ImportPanel actionLabel={(n) => `Play these ${n} songs`} onPick={(name, tracks) => choose({ t: "customDeck", name, tracks })} />
@@ -133,6 +140,55 @@ function BlendTab({ view, onBuild, onAddMusic }: { view: RoomView; onBuild: (m: 
           Play the blend
         </Button>
       </div>
+    </div>
+  );
+}
+
+function SpotifyTab({ view, onUse }: { view: RoomView; onUse: (m: ClientMessage) => void }) {
+  const [kind, setKind] = useState<SpotifyLinkKind>(view.spotifyLink?.kind ?? "jam");
+  const [text, setText] = useState(view.spotifyLink?.url ?? "");
+  const url = cleanSpotifyShareUrl(text);
+  const info = LINK_KINDS[kind];
+
+  return (
+    <div className="space-y-4">
+      <p className="text-sm font-medium text-stone-600">
+        Let Spotify collect the music. Everyone joins from their own Spotify app, you play it on your phone, and Pling does the
+        buzzers and scores.
+      </p>
+      <div className="space-y-2" role="radiogroup" aria-label="Kind of link">
+        {SPOTIFY_LINK_KINDS.map((k) => (
+          <button
+            key={k}
+            role="radio"
+            aria-checked={kind === k}
+            className={`block w-full rounded-xl px-4 py-3 text-left ring-1 ${kind === k ? "bg-ink text-white ring-ink" : "bg-white ring-stone-200 hover:bg-stone-50"}`}
+            onClick={() => setKind(k)}
+          >
+            <span className="block">{LINK_KINDS[k].name}</span>
+            <span className="block text-sm font-medium opacity-60">{LINK_KINDS[k].short}</span>
+          </button>
+        ))}
+      </div>
+      <ol className="list-decimal space-y-1 pl-5 text-sm text-stone-600">
+        {info.how.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      <label className="block space-y-1">
+        <span className="text-sm text-stone-600">{info.name} link</span>
+        <input
+          className="w-full rounded-xl bg-white px-3 py-2.5 ring-1 ring-stone-300"
+          inputMode="url"
+          placeholder="https://open.spotify.com/…"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+      </label>
+      {text.trim() && !url && <p className="text-sm text-red-700">Paste a link from Spotify's Share → Copy link.</p>}
+      <Button className="w-full" disabled={!url} onClick={() => url && onUse({ t: "spotifyLink", kind, url })}>
+        Use this {kind === "collab" ? "playlist" : info.name.replace("Spotify ", "")}
+      </Button>
     </div>
   );
 }

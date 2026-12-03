@@ -1,8 +1,10 @@
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
+import type { SpotifyLink } from "../../shared/game";
+import { LINK_KINDS } from "../spotifyLinks";
 import { Button, Modal } from "./ui";
 
-export function ShareModal({ code, onClose }: { code: string; onClose: () => void }) {
+export function ShareModal({ code, spotifyLink, onClose }: { code: string; spotifyLink: SpotifyLink | null; onClose: () => void }) {
   const url = `${window.location.origin}/r/${code}`;
   const [svg, setSvg] = useState("");
   const [copied, setCopied] = useState(false);
@@ -31,6 +33,14 @@ export function ShareModal({ code, onClose }: { code: string; onClose: () => voi
             </Button>
           )}
         </div>
+        {spotifyLink && (
+          <p className="text-sm text-stone-600">
+            Players also get a button for the {LINK_KINDS[spotifyLink.kind].name}:{" "}
+            <a className="break-all underline" href={spotifyLink.url} target="_blank" rel="noreferrer">
+              {spotifyLink.url}
+            </a>
+          </p>
+        )}
       </div>
     </Modal>
   );

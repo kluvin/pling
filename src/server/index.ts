@@ -13,6 +13,8 @@ import {
   nextWakeup,
   setContribution,
   setDeck,
+  setSpotifyLink,
+  SPOTIFY_LINK_KINDS,
   syncPresence,
   tick,
   type ClientMessage,
@@ -24,7 +26,7 @@ import {
   type Track,
 } from "../shared/game";
 import { isValidRoomCode } from "../shared/names";
-import { cleanTrack } from "../shared/spotify";
+import { cleanSpotifyShareUrl, cleanTrack } from "../shared/spotify";
 import { viewFor, type ServerMessage } from "../shared/view";
 
 interface ConnState {
@@ -78,6 +80,7 @@ export class Room extends Server<Env> {
           blendStats: stored.blendStats ?? { shared: 0, total: 0 },
           contribVersion: stored.contribVersion ?? 0,
           blendVersion: stored.blendVersion ?? null,
+          spotifyLink: stored.spotifyLink ?? null,
         }
       : null;
     if (this.room?.deck?.id === CUSTOM_DECK_ID || this.room?.deck?.id === BLEND_DECK_ID) {
@@ -206,6 +209,14 @@ export class Room extends Server<Env> {
       await this.ctx.storage.put("deck", deck);
       this.deck = deck;
       return { ...setDeck(room, meta(deck), Math.random), blendVersion: room.contribVersion };
+    }
+    if (msg.t === "spotifyLink") {
+      if (!SPOTIFY_LINK_KINDS.includes(msg.kind)) throw new GameError("Unknown kind of link");
+      const url = cleanSpotifyShareUrl(msg.url);
+      if (!url) throw new GameError("That isn't a Spotify share link");
+      this.deck = null;
+      await this.ctx.storage.delete("deck");
+      return setSpotifyLink(room, { kind: msg.kind, url }, Math.random);
     }
     throw new GameError("Unknown music change");
   }

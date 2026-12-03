@@ -40,6 +40,19 @@ export interface DeckMeta {
   size: number;
 }
 
+/**
+ * A link to music that lives in Spotify: a Spotify Blend, a collaborative
+ * playlist or a Jam. Pling only shows the link; everything else happens in
+ * people's own Spotify apps.
+ */
+export type SpotifyLinkKind = "blend" | "collab" | "jam";
+export const SPOTIFY_LINK_KINDS: readonly SpotifyLinkKind[] = ["blend", "collab", "jam"];
+
+export interface SpotifyLink {
+  kind: SpotifyLinkKind;
+  url: string;
+}
+
 /** A playlist a player added to the room for blending. The tracks live in server storage. */
 export interface Contribution {
   playlist: string;
@@ -93,6 +106,8 @@ export interface RoomState {
   settings: Settings;
   /** Null means "own music": the host plays songs from any app. */
   deck: DeckMeta | null;
+  /** In own-music mode: an optional Spotify Blend, collaborative playlist or Jam everyone can join. */
+  spotifyLink: SpotifyLink | null;
   queue: number[];
   trackIndex: number | null;
   revealed: boolean;
@@ -131,7 +146,8 @@ export type ClientMessage =
   // Blend: anyone can add or remove their own list; the host builds the blend.
   | { t: "contribute"; playlist: string; tracks: Track[] }
   | { t: "withdraw" }
-  | { t: "blend"; size: number; commonOnly: boolean };
+  | { t: "blend"; size: number; commonOnly: boolean }
+  | { t: "spotifyLink"; kind: SpotifyLinkKind; url: string };
 
 export type GameEvent = { t: "buzz"; playerId: string; name: string; key: string };
 
@@ -165,6 +181,7 @@ export function createRoom(code: string, mode: Mode, deck: DeckMeta | null, now:
     scores: initialScores(mode),
     settings: { ...DEFAULT_SETTINGS },
     deck: null,
+    spotifyLink: null,
     queue: [],
     trackIndex: null,
     revealed: false,
@@ -292,6 +309,7 @@ export function setDeck(state: RoomState, deck: DeckMeta | null, rng: Rng): Room
     ...state,
     deck,
     blendVersion: null,
+    spotifyLink: null,
     queue: [],
     trackIndex: null,
     revealed: false,
@@ -354,6 +372,7 @@ const HOST_ONLY = new Set<ClientMessage["t"]>([
   "customDeck",
   "ownMusic",
   "blend",
+  "spotifyLink",
 ]);
 
 export function isHostOnly(msg: ClientMessage): boolean {
@@ -366,7 +385,20 @@ export interface ApplyResult {
 }
 
 /** Messages that need the server's track storage; it handles them and calls `setDeck`/`setContribution`. */
-export const MUSIC_MESSAGES = new Set<ClientMessage["t"]>(["deck", "customDeck", "ownMusic", "contribute", "withdraw", "blend"]);
+export const MUSIC_MESSAGES = new Set<ClientMessage["t"]>([
+  "deck",
+  "customDeck",
+  "ownMusic",
+  "contribute",
+  "withdraw",
+  "blend",
+  "spotifyLink",
+]);
+
+/** Plays music from a Spotify link: own-music rounds, with the link shown to everyone. */
+export function setSpotifyLink(state: RoomState, link: SpotifyLink, rng: Rng): RoomState {
+  return { ...setDeck(state, null, rng), spotifyLink: link };
+}
 
 /** Applies one player message (all but the music messages above). */
 export function apply(state: RoomState, playerId: string, msg: ClientMessage, now: number, rng: Rng): ApplyResult {
@@ -491,6 +523,7 @@ export function apply(state: RoomState, playerId: string, msg: ClientMessage, no
     case "contribute":
     case "withdraw":
     case "blend":
+    case "spotifyLink":
       throw new GameError("Music changes are handled by the server");
     default:
       throw new GameError("Unknown message");
