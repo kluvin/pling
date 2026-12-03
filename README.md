@@ -71,7 +71,7 @@ connection its view. Rooms hibernate when idle, so quiet rooms cost nothing.
 ## Development
 
 ```bash
-npm install
+npm install        # also generates worker-configuration.d.ts (wrangler types)
 npm run dev        # Vite + the real Workers runtime, with hot reload
 npm test           # unit tests
 npm run typecheck
