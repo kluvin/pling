@@ -11,5 +11,5 @@
     "noUnusedLocals": true,
     "types": []
   },
-  "include": ["src/server", "src/shared", "worker-configuration.d.ts"]
+  "include": ["src/server", "src/shared", ".cloudflare/types/index.d.ts"]
 }

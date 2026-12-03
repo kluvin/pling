@@ -76,6 +76,7 @@ with Spotify.
 | `src/shared/decks.ts` | Built-in starter decks. |
 | `src/server/index.ts` | The Worker and the `Room` Durable Object. |
 | `src/client/` | The React app. |
+| `cloudflare.config.ts` | Worker, static assets and the `Room` Durable Object, for the `cf` CLI. |
 | `test/` | Unit tests (Vitest). |
 
 The room server follows one loop: apply the change with the pure rules, save the
@@ -86,8 +87,8 @@ connection its view. Rooms hibernate when idle, so quiet rooms cost nothing.
 ## Development
 
 ```bash
-npm install        # also generates worker-configuration.d.ts (wrangler types)
-npm run dev        # Vite + the real Workers runtime, with hot reload
+npm install        # also generates Worker types in .cloudflare/types (cf workers types)
+npm run dev        # cf dev: Vite + the real Workers runtime, with hot reload
 npm test           # unit tests
 npm run typecheck
 npm run preview    # build, then run the production build locally
@@ -95,14 +96,16 @@ npm run preview    # build, then run the production build locally
 
 ## Deploying to Cloudflare
 
+Pling uses Cloudflare's `cf` CLI (installed as a dev dependency), not Wrangler.
+
 Run it once by hand:
 
 ```bash
-npx wrangler login
+npx cf auth login
 npm run deploy
 ```
 
-Wrangler prints the `*.workers.dev` URL. Durable Objects with SQLite storage are
+`cf deploy` builds, uploads and prints the `*.workers.dev` URL. Durable Objects with SQLite storage are
 available on the Workers Free plan.
 
 For automatic deploys on every push to `main`, add two repository secrets in
