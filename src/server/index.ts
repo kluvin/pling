@@ -1,4 +1,5 @@
 import { routePartykitRequest, Server, type Connection, type ConnectionContext, type WSMessage } from "partyserver";
+import { blendStats, buildBlend, type BlendInput } from "../shared/blend";
 import { builtinDeck, DEFAULT_DECK_ID } from "../shared/decks";
 import {
   apply,
@@ -8,7 +9,9 @@ import {
   isExpired,
   isHostOnly,
   LIMITS,
+  MUSIC_MESSAGES,
   nextWakeup,
+  setContribution,
   setDeck,
   syncPresence,
   tick,
@@ -18,6 +21,7 @@ import {
   type GameEvent,
   type Mode,
   type RoomState,
+  type Track,
 } from "../shared/game";
 import { isValidRoomCode } from "../shared/names";
 import { cleanTrack } from "../shared/spotify";
@@ -28,9 +32,30 @@ interface ConnState {
 }
 
 const CUSTOM_DECK_ID = "custom";
+const BLEND_DECK_ID = "blend";
+const CONTRIB_PREFIX = "contrib:";
+
+interface StoredContribution {
+  playlist: string;
+  tracks: Track[];
+}
 const PLAYER_ID = /^[A-Za-z0-9_-]{8,64}$/;
 
 const meta = (deck: Deck): DeckMeta => ({ id: deck.id, name: deck.name, size: deck.tracks.length });
+
+function cleanTracks(raw: unknown): Track[] {
+  if (!Array.isArray(raw)) throw new GameError("No tracks");
+  const tracks = raw
+    .slice(0, LIMITS.deckTracks)
+    .map(cleanTrack)
+    .filter((t) => t !== null);
+  if (tracks.length === 0) throw new GameError("No usable songs in that list");
+  return tracks;
+}
+
+function cleanListName(raw: unknown, fallback: string): string {
+  return String(raw ?? "").trim().slice(0, LIMITS.deckName) || fallback;
+}
 
 /**
  * One Durable Object per room. It holds the room state, persists it to its own
@@ -44,8 +69,18 @@ export class Room extends Server<Env> {
   private deck: Deck | null = null;
 
   async onStart() {
-    this.room = (await this.ctx.storage.get<RoomState>("state")) ?? null;
-    if (this.room?.deck?.id === CUSTOM_DECK_ID) {
+    const stored = await this.ctx.storage.get<RoomState>("state");
+    // Fill in fields added after a room was first saved.
+    this.room = stored
+      ? {
+          ...stored,
+          contributions: stored.contributions ?? {},
+          blendStats: stored.blendStats ?? { shared: 0, total: 0 },
+          contribVersion: stored.contribVersion ?? 0,
+          blendVersion: stored.blendVersion ?? null,
+        }
+      : null;
+    if (this.room?.deck?.id === CUSTOM_DECK_ID || this.room?.deck?.id === BLEND_DECK_ID) {
       this.deck = (await this.ctx.storage.get<Deck>("deck")) ?? null;
     } else if (this.room?.deck) {
       this.deck = builtinDeck(this.room.deck.id) ?? null;
@@ -94,9 +129,10 @@ export class Room extends Server<Env> {
     try {
       let room = tick(this.room, now);
       let events: GameEvent[] = [];
-      if (msg.t === "deck" || msg.t === "customDeck" || msg.t === "ownMusic") {
+      if (MUSIC_MESSAGES.has(msg.t)) {
         if (isHostOnly(msg) && room.hostId !== playerId) throw new GameError("Only the host can do that");
-        room = await this.changeDeck(room, msg);
+        if (!room.players[playerId]) throw new GameError("Unknown player");
+        room = await this.changeMusic(room, playerId, msg);
       } else {
         ({ state: room, events } = apply(room, playerId, msg, now, Math.random));
       }
@@ -122,7 +158,7 @@ export class Room extends Server<Env> {
     await this.commit(this.room);
   }
 
-  private async changeDeck(room: RoomState, msg: ClientMessage): Promise<RoomState> {
+  private async changeMusic(room: RoomState, playerId: string, msg: ClientMessage): Promise<RoomState> {
     if (msg.t === "ownMusic") {
       this.deck = null;
       await this.ctx.storage.delete("deck");
@@ -136,19 +172,54 @@ export class Room extends Server<Env> {
       return setDeck(room, meta(deck), Math.random);
     }
     if (msg.t === "customDeck") {
-      if (!Array.isArray(msg.tracks)) throw new GameError("No tracks");
-      const tracks = msg.tracks
-        .slice(0, LIMITS.deckTracks)
-        .map(cleanTrack)
-        .filter((t) => t !== null);
-      if (tracks.length === 0) throw new GameError("No usable tracks in that list");
-      const name = String(msg.name ?? "").trim().slice(0, LIMITS.deckName) || "Imported deck";
-      const deck: Deck = { id: CUSTOM_DECK_ID, name, tracks };
+      const deck: Deck = { id: CUSTOM_DECK_ID, name: cleanListName(msg.name, "Imported deck"), tracks: cleanTracks(msg.tracks) };
       await this.ctx.storage.put("deck", deck);
       this.deck = deck;
       return setDeck(room, meta(deck), Math.random);
     }
-    throw new GameError("Unknown deck change");
+    if (msg.t === "contribute" || msg.t === "withdraw") {
+      const key = CONTRIB_PREFIX + playerId;
+      let contribution: StoredContribution | null = null;
+      if (msg.t === "contribute") {
+        contribution = { playlist: cleanListName(msg.playlist, "My music"), tracks: cleanTracks(msg.tracks) };
+        await this.ctx.storage.put(key, contribution);
+      } else {
+        await this.ctx.storage.delete(key);
+      }
+      const inputs = await this.blendInputs(room);
+      return setContribution(
+        room,
+        playerId,
+        contribution && { playlist: contribution.playlist, size: contribution.tracks.length },
+        blendStats(inputs),
+      );
+    }
+    if (msg.t === "blend") {
+      const inputs = await this.blendInputs(room);
+      if (inputs.length === 0) throw new GameError("Nobody has added music yet");
+      const size = Math.min(LIMITS.deckTracks, Math.max(1, Math.floor(Number(msg.size)) || 50));
+      const tracks = buildBlend(inputs, { size, commonOnly: Boolean(msg.commonOnly) }, Math.random);
+      if (tracks.length === 0) throw new GameError("No songs are on more than one list yet");
+      const names = inputs.map((i) => i.name);
+      const name = `Blend: ${names.length > 3 ? `${names.slice(0, 3).join(", ")} +${names.length - 3}` : names.join(", ")}`;
+      const deck: Deck = { id: BLEND_DECK_ID, name: name.slice(0, LIMITS.deckName), tracks };
+      await this.ctx.storage.put("deck", deck);
+      this.deck = deck;
+      return { ...setDeck(room, meta(deck), Math.random), blendVersion: room.contribVersion };
+    }
+    throw new GameError("Unknown music change");
+  }
+
+  /** Every player's added list, labelled with their current name. */
+  private async blendInputs(room: RoomState): Promise<BlendInput[]> {
+    const stored = await this.ctx.storage.list<StoredContribution>({ prefix: CONTRIB_PREFIX });
+    const lists: { joinedAt: number; input: BlendInput }[] = [];
+    for (const [key, c] of stored) {
+      const player = room.players[key.slice(CONTRIB_PREFIX.length)];
+      if (player && c.tracks.length) lists.push({ joinedAt: player.joinedAt, input: { name: player.name, tracks: c.tracks } });
+    }
+    // Storage keys are random ids; list players in the order they joined.
+    return lists.sort((a, b) => a.joinedAt - b.joinedAt).map((l) => l.input);
   }
 
   /** Applies anything due, saves, re-arms the single alarm and sends every connection its view. */

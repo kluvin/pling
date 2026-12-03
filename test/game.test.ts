@@ -257,3 +257,24 @@ describe("game rules", () => {
     expect(s.scores).toEqual({ host: 0, a: 0 });
   });
 });
+
+describe("blend bookkeeping", () => {
+  it("marks a blend as outdated when someone adds or removes a list", async () => {
+    const { setContribution } = await import("../src/shared/game");
+    let s = join(room(), ["host", "p"]);
+    s = setContribution(s, "p", { playlist: "Mine", size: 10 }, { shared: 0, total: 10 });
+    s = { ...setDeck(s, { id: "blend", name: "Blend", size: 10 }, seq()), blendVersion: s.contribVersion };
+    expect(viewFor(s, null, "host").blendOutdated).toBe(false);
+    s = setContribution(s, "host", { playlist: "Host's", size: 5 }, { shared: 1, total: 14 });
+    expect(viewFor(s, null, "host").blendOutdated).toBe(true);
+    expect(viewFor(s, null, "p").contributions.map((c) => c.playerName)).toEqual(["Pp", "Phost"]);
+    // Choosing another deck clears the blend marker.
+    s = setDeck(s, { id: "d", name: "Deck", size: 3 }, seq());
+    expect(viewFor(s, null, "host").blendOutdated).toBe(false);
+  });
+
+  it("leaves music messages to the server", () => {
+    const s = join(room(), ["host"]);
+    expect(() => act(s, "host", { t: "withdraw" })).toThrow("handled by the server");
+  });
+});

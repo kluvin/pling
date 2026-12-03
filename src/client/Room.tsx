@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Mode } from "../shared/game";
 import { navigate } from "./App";
+import { ContributeModal } from "./components/ContributeModal";
 import { DeckPicker } from "./components/DeckPicker";
 import { HostPanel } from "./components/HostPanel";
 import { PlayerPanel, TeamPicker } from "./components/PlayerPanel";
@@ -10,7 +11,7 @@ import { ShareModal } from "./components/ShareModal";
 import { Button } from "./components/ui";
 import { useNow, useRoom } from "./useRoom";
 
-type Dialog = "share" | "deck" | "settings" | null;
+type Dialog = "share" | "deck" | "settings" | "contribute" | null;
 
 export function Room({ code, mode }: { code: string; mode: Mode | null }) {
   const { view, connected, error, lastBuzz, clockOffset, send } = useRoom(code, mode);
@@ -40,22 +41,21 @@ export function Room({ code, mode }: { code: string; mode: Mode | null }) {
       className={`mx-auto flex min-h-dvh max-w-lg flex-col gap-5 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] transition-colors ${flash ? "bg-amber-100" : ""}`}
     >
       <header className="flex items-center justify-between gap-2">
-        <button className="text-left" onClick={() => setDialog("share")} aria-label="Invite players">
+        {/* min-w-0 + truncate: a long room code must never push the page wider than the phone. */}
+        <button className="min-w-0 text-left" onClick={() => setDialog("share")} aria-label="Invite players">
           <span className="block text-xs uppercase tracking-wider text-stone-400">Room</span>
-          <span className="block text-xl font-black tracking-widest" data-testid="room-code">
+          <span className="block truncate text-lg font-black tracking-widest" data-testid="room-code">
             {view.code}
           </span>
         </button>
-        <div className="flex gap-1">
-          <Button variant="ghost" onClick={() => setDialog("share")}>
+        <div className="flex shrink-0">
+          <Button variant="ghost" className="px-2.5! whitespace-nowrap" onClick={() => setDialog("share")}>
             Invite
           </Button>
-          {isHost && (
-            <Button variant="ghost" onClick={() => setDialog("deck")}>
-              Music
-            </Button>
-          )}
-          <Button variant="ghost" onClick={() => setDialog("settings")}>
+          <Button variant="ghost" className="px-2.5! whitespace-nowrap" onClick={() => setDialog(isHost ? "deck" : "contribute")}>
+            Music
+          </Button>
+          <Button variant="ghost" className="px-2.5! whitespace-nowrap" onClick={() => setDialog("settings")}>
             Settings
           </Button>
         </div>
@@ -82,7 +82,7 @@ export function Room({ code, mode }: { code: string; mode: Mode | null }) {
         ) : view.mode === "vs" && !me?.seat ? (
           <TeamPicker send={send} />
         ) : (
-          <PlayerPanel view={view} now={now} send={send} />
+          <PlayerPanel view={view} now={now} send={send} onAddMusic={() => setDialog("contribute")} />
         )}
       </div>
 
@@ -95,7 +95,10 @@ export function Room({ code, mode }: { code: string; mode: Mode | null }) {
       )}
 
       {dialog === "share" && <ShareModal code={view.code} onClose={() => setDialog(null)} />}
-      {dialog === "deck" && <DeckPicker view={view} send={send} onClose={() => setDialog(null)} />}
+      {dialog === "deck" && (
+        <DeckPicker view={view} send={send} onClose={() => setDialog(null)} onAddMusic={() => setDialog("contribute")} />
+      )}
+      {dialog === "contribute" && <ContributeModal view={view} send={send} onClose={() => setDialog(null)} />}
       {dialog === "settings" && <SettingsModal view={view} send={send} onClose={() => setDialog(null)} />}
     </main>
   );

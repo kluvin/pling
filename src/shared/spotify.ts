@@ -4,10 +4,15 @@ import { LIMITS, type Track } from "./game";
 // open.spotify.com links that the host taps, so the song plays in the host's
 // own Spotify app, on their own account.
 
-const TRACK_ID = /(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]{22})/;
+const TRACK_ID_SOURCE = String.raw`(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]{22})`;
+const TRACK_ID = new RegExp(TRACK_ID_SOURCE);
 
 export function parseSpotifyTrackId(input: string): string | undefined {
   return TRACK_ID.exec(input)?.[1];
+}
+
+function allTrackIds(input: string): string[] {
+  return [...input.matchAll(new RegExp(TRACK_ID_SOURCE, "g"))].map((m) => m[1]);
 }
 
 /** A link that opens the track in Spotify, or a Spotify search when we only know the name. */
@@ -41,7 +46,13 @@ export function parsePastedTracks(text: string): Track[] {
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
-    const spotifyId = parseSpotifyTrackId(line);
+    const ids = allTrackIds(line);
+    if (ids.length > 1) {
+      // Several links on one line (e.g. separated by spaces): links only.
+      tracks.push(...ids.map((spotifyId) => ({ spotifyId })));
+      continue;
+    }
+    const spotifyId = ids[0];
     const rest = line
       .replace(/\S*(?:open\.spotify\.com|spotify:track:)\S*/g, "")
       .replace(/^[\s|,;–—-]+|[\s|,;]+$/g, "")
@@ -60,7 +71,7 @@ export function parsePastedTracks(text: string): Track[] {
     const track = cleanTrack({ spotifyId, artist, title });
     if (track) tracks.push(track);
   }
-  return tracks.slice(0, LIMITS.deckTracks);
+  return compact(tracks);
 }
 
 export interface ImportedPlaylist {
@@ -94,6 +105,76 @@ export function parseSpotifyExport(json: unknown): ImportedPlaylist[] {
     out.push({ name: "Imported tracks", tracks: compact(json.map(exportTrack)) });
   }
   return out.filter((p) => p.tracks.length > 0);
+}
+
+/**
+ * A CSV with a header row, such as an Exportify export ("Track URI",
+ * "Track Name", "Artist Name(s)") or any sheet with uri/title/artist columns.
+ */
+export function parseCsvTracks(text: string): Track[] {
+  const rows = parseCsv(text);
+  if (rows.length < 2) return [];
+  const header = rows[0].map((h) => h.toLowerCase().trim());
+  const find = (...patterns: RegExp[]) => header.findIndex((h) => patterns.some((p) => p.test(h)));
+  const uriCol = find(/track uri/, /spotify uri/, /^uri$/, /link|url/);
+  const titleCol = find(/track name/, /^title$/, /^song/, /^track$/, /^name$/);
+  const artistCol = find(/artist name/, /^artists?$/);
+  if (uriCol < 0 && titleCol < 0) return [];
+  const tracks = rows.slice(1).map((row) => {
+    const uri = uriCol >= 0 ? row[uriCol] ?? "" : "";
+    // Exportify separates several artists with commas; keep the first for a cleaner reveal.
+    const artist = artistCol >= 0 ? (row[artistCol] ?? "").split(/,(?!\s)/)[0] : undefined;
+    return cleanTrack({ spotifyId: parseSpotifyTrackId(uri), title: titleCol >= 0 ? row[titleCol] : undefined, artist });
+  });
+  return compact(tracks);
+}
+
+/** Minimal RFC 4180 CSV reader (quotes, escaped quotes, newlines in quotes). */
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
+  let quoted = false;
+  const src = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (quoted) {
+      if (c === '"' && src[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") {
+      row.push(field);
+      field = "";
+    } else if (c === "\n" || c === "\r") {
+      if (c === "\r" && src[i + 1] === "\n") i++;
+      row.push(field);
+      if (row.some((f) => f !== "")) rows.push(row);
+      row = [];
+      field = "";
+    } else field += c;
+  }
+  row.push(field);
+  if (row.some((f) => f !== "")) rows.push(row);
+  return rows;
+}
+
+/** Reads a file the user picked: a Spotify data export (.json) or a playlist CSV. */
+export function parseImportFile(fileName: string, text: string): ImportedPlaylist[] {
+  const base = fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Imported";
+  if (/\.json$/i.test(fileName) || /^\s*[[{]/.test(text)) {
+    try {
+      return parseSpotifyExport(JSON.parse(text));
+    } catch {
+      return [];
+    }
+  }
+  const tracks = parseCsvTracks(text);
+  if (tracks.length) return [{ name: base, tracks }];
+  const pasted = parsePastedTracks(text);
+  return pasted.length ? [{ name: base, tracks: pasted }] : [];
 }
 
 function exportTrack(raw: unknown): Track | null {

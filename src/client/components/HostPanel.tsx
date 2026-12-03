@@ -1,5 +1,6 @@
 import type { ClientMessage } from "../../shared/game";
 import type { RoomView } from "../../shared/view";
+import { blendOptions } from "../blendOptions";
 import { keyName, playerName } from "../format";
 import { Countdown } from "./Countdown";
 import { TrackCard } from "./TrackCard";
@@ -17,6 +18,15 @@ export function HostPanel({ view, now, send }: { view: RoomView; now: number; se
       <p className="text-center text-sm text-stone-500">
         Song {view.roundNo} · {deck ? deck.name : "Own music"}
       </p>
+
+      {view.blendOutdated && (round.phase === "idle" || round.phase === "over") && (
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm ring-1 ring-emerald-200">
+          <span>Someone changed their music since this blend was made.</span>
+          <Button variant="success" onClick={() => send({ t: "blend", ...blendOptions() })}>
+            Rebuild
+          </Button>
+        </div>
+      )}
 
       {track && <TrackCard track={track} label="Only you can see this" />}
 

@@ -29,7 +29,17 @@ export function TeamPicker({ send }: { send: (m: ClientMessage) => void }) {
   );
 }
 
-export function PlayerPanel({ view, now, send }: { view: RoomView; now: number; send: (m: ClientMessage) => void }) {
+export function PlayerPanel({
+  view,
+  now,
+  send,
+  onAddMusic,
+}: {
+  view: RoomView;
+  now: number;
+  send: (m: ClientMessage) => void;
+  onAddMusic: () => void;
+}) {
   const me = view.players.find((p) => p.id === view.you);
   const { round } = view;
   const myKey = view.mode === "ffa" ? view.you : me?.seat;
@@ -77,7 +87,13 @@ export function PlayerPanel({ view, now, send }: { view: RoomView; now: number; 
         )}
       </div>
 
-      {view.track && <TrackCard track={view.track} label="The song was" />}
+      {view.track && <TrackCard track={view.track} label="The song was" showLink />}
+
+      {round.phase === "idle" && !view.contributions.some((c) => c.playerId === view.you) && (
+        <Button variant="secondary" onClick={onAddMusic}>
+          Add your music to the blend
+        </Button>
+      )}
     </section>
   );
 }

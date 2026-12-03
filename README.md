@@ -19,16 +19,33 @@ and a React app served as static assets from the same Worker.
 4. The host pauses the music and marks the answer right or wrong. A wrong answer
    locks that team (or player) out for the rest of the song.
 
-**Music:** pick a built-in deck, paste a list of songs or Spotify track links,
-import playlists from your Spotify data export, or choose **Own music** and play
-anything from any app.
+**Music:** the host picks a built-in deck, imports a list, starts a **Blend**,
+or chooses **Own music** and plays anything from any app.
+
+**Blend:** every player can add their own playlist from their phone (**Music**
+at the top). The host mixes them: songs that are on several lists come first,
+then an equal share from each list, however long it is. Optionally keep only the
+songs you have in common. When a song is revealed, it shows whose list it came
+from. Nobody sees what others added until it's played.
+
+**Getting a playlist in** (for a blend or as the deck):
+
+- **Spotify on a computer:** open the playlist, select all songs (Ctrl/⌘+A),
+  copy (Ctrl/⌘+C) and paste into Pling. You get one link per song. Spotify only
+  copies links, so these songs show their name once opened in Spotify.
+- **A CSV file**, for example from a playlist export tool like Exportify, or any
+  sheet with artist and title columns.
+- **Your Spotify data export** (`Playlist1.json`, `YourLibrary.json`).
+- Typing or pasting **"Artist - Title"** lines.
 
 ### Spotify and compliance
 
 Pling does not use Spotify's Web API, SDKs or embedded player. It only shows
 plain `open.spotify.com` links that the host taps, so playback happens in the
 host's own Spotify app on their own account. Song lists come from the built-in
-decks or from what the host pastes or imports from their own data export.
+decks or from what players paste or import from files they already have.
+There is deliberately no "log in with Spotify": that would use Spotify's Web API,
+whose developer terms don't allow games or quizzes.
 Starter decks only store artist and title, so their links open a Spotify search;
 pasted or imported tracks link straight to the song. Pling is not affiliated
 with Spotify.
@@ -39,7 +56,8 @@ with Spotify.
 |---|---|
 | `src/shared/game.ts` | All game rules as pure functions (no I/O, time passed in). |
 | `src/shared/view.ts` | What each client is sent; players never see the song until it's revealed. |
-| `src/shared/spotify.ts` | Spotify links, pasted lists and data-export parsing. |
+| `src/shared/spotify.ts` | Spotify links, and reading pasted lists, CSV files and data exports. |
+| `src/shared/blend.ts` | The blend: matching songs across lists and picking a fair cross-section. |
 | `src/shared/decks.ts` | Built-in starter decks. |
 | `src/server/index.ts` | The Worker and the `Room` Durable Object. |
 | `src/client/` | The React app. |

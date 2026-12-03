@@ -1,10 +1,19 @@
-import type { Deck, DeckMeta, GameEvent, Mode, Round, RoomState, Seat, Settings } from "./game";
+import type { BlendStats, Deck, DeckMeta, GameEvent, Mode, Round, RoomState, Seat, Settings } from "./game";
 import { trackUrl } from "./spotify";
 
 export interface TrackView {
   title?: string;
   artist?: string;
   url: string | null;
+  /** In a blend: whose lists the song came from. */
+  from?: string[];
+}
+
+export interface ContributionView {
+  playerId: string;
+  playerName: string;
+  playlist: string;
+  size: number;
 }
 
 export interface PlayerView {
@@ -29,6 +38,10 @@ export interface RoomView {
   revealed: boolean;
   /** Only sent to the host, or to everyone once revealed, so players can't peek. */
   track: TrackView | null;
+  contributions: ContributionView[];
+  blendStats: BlendStats;
+  /** The deck is a blend and someone has added or removed a list since it was built. */
+  blendOutdated: boolean;
 }
 
 export type ServerMessage =
@@ -39,7 +52,8 @@ export type ServerMessage =
 export function viewFor(state: RoomState, deck: Deck | null, you: string): RoomView {
   const isHost = state.hostId === you;
   const raw = deck && state.trackIndex !== null ? deck.tracks[state.trackIndex] : undefined;
-  const track = raw && (isHost || state.revealed) ? { title: raw.title, artist: raw.artist, url: trackUrl(raw) } : null;
+  const track =
+    raw && (isHost || state.revealed) ? { title: raw.title, artist: raw.artist, url: trackUrl(raw), from: raw.from } : null;
   const host = state.hostId ? state.players[state.hostId] : undefined;
   return {
     code: state.code,
@@ -57,5 +71,13 @@ export function viewFor(state: RoomState, deck: Deck | null, you: string): RoomV
     round: state.round,
     revealed: state.revealed,
     track,
+    contributions: Object.entries(state.contributions).map(([playerId, c]) => ({
+      playerId,
+      playerName: state.players[playerId]?.name ?? "Someone",
+      playlist: c.playlist,
+      size: c.size,
+    })),
+    blendStats: state.blendStats,
+    blendOutdated: state.blendVersion !== null && state.blendVersion !== state.contribVersion,
   };
 }

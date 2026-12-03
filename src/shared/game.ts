@@ -24,6 +24,8 @@ export interface Track {
   title?: string;
   artist?: string;
   spotifyId?: string;
+  /** In a blend: names of the players whose lists had this song. */
+  from?: string[];
 }
 
 export interface Deck {
@@ -36,6 +38,19 @@ export interface DeckMeta {
   id: string;
   name: string;
   size: number;
+}
+
+/** A playlist a player added to the room for blending. The tracks live in server storage. */
+export interface Contribution {
+  playlist: string;
+  size: number;
+}
+
+export interface BlendStats {
+  /** Songs that are on at least two players' lists. */
+  shared: number;
+  /** Distinct songs across all lists. */
+  total: number;
 }
 
 export interface Player {
@@ -85,6 +100,13 @@ export interface RoomState {
   roundNo: number;
   /** When the last connection closed; null while anyone is connected. */
   emptySince: number | null;
+  /** Playlists players have added, keyed by player id. */
+  contributions: Record<string, Contribution>;
+  blendStats: BlendStats;
+  /** Bumped whenever a contribution changes, so the host can see a blend is out of date. */
+  contribVersion: number;
+  /** `contribVersion` when the current blend deck was built; null if the deck isn't a blend. */
+  blendVersion: number | null;
 }
 
 export type ClientMessage =
@@ -105,7 +127,11 @@ export type ClientMessage =
   // Deck changes are resolved by the server (it owns the track lists).
   | { t: "deck"; id: string }
   | { t: "customDeck"; name: string; tracks: Track[] }
-  | { t: "ownMusic" };
+  | { t: "ownMusic" }
+  // Blend: anyone can add or remove their own list; the host builds the blend.
+  | { t: "contribute"; playlist: string; tracks: Track[] }
+  | { t: "withdraw" }
+  | { t: "blend"; size: number; commonOnly: boolean };
 
 export type GameEvent = { t: "buzz"; playerId: string; name: string; key: string };
 
@@ -122,6 +148,7 @@ export const LIMITS = {
 export const HOST_GRACE_MS = 20_000;
 export const ROOM_TTL_MS = 12 * 60 * 60 * 1000;
 export const DEFAULT_SETTINGS: Settings = { roundSeconds: 30, answerSeconds: 7 };
+export const BLEND_SIZES = [25, 50, 100, 250] as const;
 
 export type Rng = () => number;
 
@@ -144,6 +171,10 @@ export function createRoom(code: string, mode: Mode, deck: DeckMeta | null, now:
     round: { phase: "idle" },
     roundNo: 1,
     emptySince: null,
+    contributions: {},
+    blendStats: { shared: 0, total: 0 },
+    contribVersion: 0,
+    blendVersion: null,
   };
   return setDeck(state, deck, rng);
 }
@@ -242,11 +273,25 @@ export function shuffledIndexes(size: number, rng: Rng, avoidFirst: number | nul
   return out;
 }
 
+/** Records that a player added (or with `null`, removed) their list. */
+export function setContribution(
+  state: RoomState,
+  playerId: string,
+  contribution: Contribution | null,
+  stats: BlendStats,
+): RoomState {
+  const contributions = { ...state.contributions };
+  if (contribution) contributions[playerId] = contribution;
+  else delete contributions[playerId];
+  return { ...state, contributions, blendStats: stats, contribVersion: state.contribVersion + 1 };
+}
+
 /** Switches deck and puts its first track up, without skipping any. */
 export function setDeck(state: RoomState, deck: DeckMeta | null, rng: Rng): RoomState {
   const base: RoomState = {
     ...state,
     deck,
+    blendVersion: null,
     queue: [],
     trackIndex: null,
     revealed: false,
@@ -308,6 +353,7 @@ const HOST_ONLY = new Set<ClientMessage["t"]>([
   "deck",
   "customDeck",
   "ownMusic",
+  "blend",
 ]);
 
 export function isHostOnly(msg: ClientMessage): boolean {
@@ -319,10 +365,10 @@ export interface ApplyResult {
   events: GameEvent[];
 }
 
-/**
- * Applies one player message. Deck messages ("deck", "customDeck", "ownMusic")
- * are handled by the server, which then calls `setDeck`.
- */
+/** Messages that need the server's track storage; it handles them and calls `setDeck`/`setContribution`. */
+export const MUSIC_MESSAGES = new Set<ClientMessage["t"]>(["deck", "customDeck", "ownMusic", "contribute", "withdraw", "blend"]);
+
+/** Applies one player message (all but the music messages above). */
 export function apply(state: RoomState, playerId: string, msg: ClientMessage, now: number, rng: Rng): ApplyResult {
   state = tick(state, now);
   const player = state.players[playerId];
@@ -442,7 +488,10 @@ export function apply(state: RoomState, playerId: string, msg: ClientMessage, no
     case "deck":
     case "customDeck":
     case "ownMusic":
-      throw new GameError("Deck changes are handled by the server");
+    case "contribute":
+    case "withdraw":
+    case "blend":
+      throw new GameError("Music changes are handled by the server");
     default:
       throw new GameError("Unknown message");
   }
